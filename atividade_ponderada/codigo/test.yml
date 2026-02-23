@@ -1,0 +1,89 @@
+# =============================================================================
+# Blueprint DN4/DN5 - Pipeline CI/CD
+# =============================================================================
+# Executa automaticamente:
+#   - DN4: Testes TDD + cobertura de código (meta: >= 80%)
+#   - DN5: Testes de performance e SLA
+#   - Geração de relatórios versionados (artefatos)
+#
+# Gatilhos: push/pull_request em main, dev e branches feat/*
+# Autor: Grupo 01 - Inteli
+# =============================================================================
+
+name: Blueprint DN4/DN5 - CI/CD
+
+on:
+  push:
+    branches: [main, dev, "feat/*"]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  test:
+    name: "DN4/DN5 - Testes e Cobertura"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # ------------------------------------------------------------------
+      # Setup
+      # ------------------------------------------------------------------
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # ------------------------------------------------------------------
+      # DN4 - Testes TDD com Cobertura
+      # ------------------------------------------------------------------
+      - name: "DN4: Executar testes com cobertura"
+        run: |
+          python -m pytest src/dn4_dn5/tests/ \
+            --cov=src \
+            --cov-report=term-missing \
+            --cov-report=html:reports/htmlcov \
+            --cov-report=xml:reports/coverage.xml \
+            --cov-fail-under=80 \
+            --html=reports/test_report.html \
+            --self-contained-html \
+            -v \
+            --timeout=120
+        env:
+          UPLOAD_BASE_URL: ${{ secrets.UPLOAD_BASE_URL }}
+          CORE_BASE_URL: ${{ secrets.CORE_BASE_URL }}
+          RESULTADO_BASE_URL: ${{ secrets.RESULTADO_BASE_URL }}
+          APP_KEY: ${{ secrets.APP_KEY }}
+          ACCOUNT_KEY: ${{ secrets.ACCOUNT_KEY }}
+
+      # ------------------------------------------------------------------
+      # Relatórios como Artefatos Versionados
+      # ------------------------------------------------------------------
+      - name: Upload de relatórios (versionado por commit)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "reports-${{ github.sha }}"
+          path: |
+            reports/
+          retention-days: 30
+
+      # ------------------------------------------------------------------
+      # Badge de status
+      # ------------------------------------------------------------------
+      - name: Verificar resultado
+        if: always()
+        run: |
+          echo "======================================="
+          echo "  RESULTADO DA PIPELINE CI/CD"
+          echo "  Commit: ${{ github.sha }}"
+          echo "  Branch: ${{ github.ref_name }}"
+          echo "======================================="
