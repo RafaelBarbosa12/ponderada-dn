@@ -1396,9 +1396,4 @@ Os relatórios são artefatos de evidência gerados automaticamente pelo código
 
 ## Referências
 
-- Código-fonte: todos os arquivos relevantes estão incluídos na pasta `codigo/` desta entrega
-- pytest: https://docs.pytest.org/
-- pytest-cov: https://pytest-cov.readthedocs.io/
-- NumPy (percentis): https://numpy.org/doc/stable/reference/generated/numpy.percentile.html
-- GitHub Actions: https://docs.github.com/en/actions
 - ASIS TaxTech API (staging): `https://*.stg.asistaxtech.com.br/api/v1`
